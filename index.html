@@ -23,7 +23,7 @@ body.ph canvas{border-radius:0;box-shadow:none}
 body.ph .bar{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);right:10px;z-index:5;flex-direction:column;align-items:stretch;background:rgba(0,0,0,.6);padding:8px;border-radius:12px}
 body.ph .bar.open{display:flex}
 body.ph .bar button{margin:0;color:#fff}
-body.zm{background:#3f7f2c;justify-content:flex-start}
+body.zm{background:#3f7f2c;justify-content:center}
 body.zm #menu{display:block}
 body.zm canvas{border-radius:0;box-shadow:none}
 body.zm .bar{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);right:10px;z-index:5;flex-direction:column;align-items:stretch;background:rgba(0,0,0,.6);padding:8px;border-radius:12px}
@@ -246,7 +246,7 @@ cv.addEventListener('pointerup',()=>{
 var sel=null,mode='move';
 function rangeOf(pw){return arcMax()*(.25+.75*pw)}
 function arcMax(){return Math.min(420,H*.5)}
-function fit(){const ph=innerHeight>innerWidth;document.body.classList.toggle('ph',ph);const rs=(ph||zoomOn)?0:(innerWidth<700?60:90),k=Math.min(innerWidth/W,(innerHeight-rs)/H);cv.style.width=W*k+'px';cv.style.height=H*k+'px'}
+function fit(){const ph=innerHeight>innerWidth;document.body.classList.toggle('ph',ph);const cs=getComputedStyle(document.documentElement),pt=parseFloat(cs.paddingTop)||0,pb=parseFloat(cs.paddingBottom)||0,pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0,rs=(ph||zoomOn)?0:(innerWidth<700?60:90),k=Math.min((innerWidth-pl-pr)/W,(innerHeight-pt-pb-rs)/H);cv.style.width=W*k+'px';cv.style.height=H*k+'px'}
 function setLayout(){portrait=innerHeight>innerWidth;W=portrait?900:1600;H=portrait?Math.max(1300,Math.min(2200,Math.round(900*innerHeight/innerWidth))):900;document.body.classList.toggle('ph',portrait);document.documentElement.style.padding=portrait?'0':'';US=portrait?1.6:1;UI=portrait?2:1;MAXPULL=portrait?272:170;BASEW=portrait?520:340;BASEH=portrait?120:80;BW=portrait?170:130;RY0=H/2-70;RY1=H/2+70;cv.width=W;cv.height=H;fit()}
 addEventListener('resize',()=>{if(!net&&(innerHeight>innerWidth)!==portrait){setLayout();reset()}else fit()});
 function endShot(){
@@ -390,6 +390,7 @@ function setZoom(v){
   }catch(e){}
   fit();
 }
+if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&zoomOn)setZoom(false)});
 function wire(c){
   c.on('open',()=>{if(net&&net.host)startMatch();else lbStatus('Đã kết nối, chờ chủ phòng bắt đầu...')});
