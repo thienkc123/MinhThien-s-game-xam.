@@ -47,6 +47,14 @@ body.zm p{display:none}
 #lobby select{font-size:14px;padding:8px;border-radius:10px;border:2px solid #888;background:#fff;color:#111}
 #lobby input{font-size:22px;text-align:center;letter-spacing:6px;padding:8px;border-radius:10px;border:2px solid #888;background:#fff;color:#111;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 #lbStatus{min-height:36px;font-size:14px;line-height:1.35;user-select:text;-webkit-user-select:text}
+#pw{display:none;position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:6;flex-direction:row;align-items:center;gap:12px;background:rgba(0,0,0,.55);padding:12px;border-radius:20px;touch-action:none}
+#joy{position:relative;width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.2),rgba(255,255,255,.06));border:3px solid rgba(255,255,255,.5);touch-action:none}
+#jk{position:absolute;width:48px;height:48px;border-radius:50%;background:#ffe066;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);left:34px;top:34px;pointer-events:none}
+#lev{display:flex;flex-direction:column;align-items:center;gap:6px}
+#pwv{color:#fff;font:700 14px system-ui,sans-serif}
+#pwt{position:relative;width:56px;height:min(230px,40vh);border-radius:28px;background:linear-gradient(to bottom,#2ecc71,#f1c40f 50%,#e74c3c);touch-action:none;overflow:hidden;border:3px solid rgba(255,255,255,.6)}
+#pwm{position:absolute;left:0;right:0;bottom:0;top:0;background:rgba(15,20,15,.68);pointer-events:none}
+#pwk{position:absolute;left:3px;top:0;width:44px;height:44px;border-radius:50%;background:#2ecc71;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none}
 @media (max-width:700px){button{padding:6px 10px;font-size:13px}p{display:none}.bar{gap:6px}}
 button{margin-top:8px;padding:8px 18px;font-size:15px;font-weight:600;border:2px solid #e0453a;border-radius:20px;background:transparent;color:var(--fg);cursor:pointer}
 button.on{background:#e0453a;color:#fff}
@@ -62,7 +70,7 @@ button.on{background:#e0453a;color:#fff}
 <h3>Mục tiêu</h3>
 <ul><li>Hạ hết 5 người của đội kia trước. Mỗi lượt đi một người, hai đội thay phiên (Xanh đi trước).</li></ul>
 <h3>Thao tác</h3>
-<ul><li>Chạm vào người của lượt mình (viền vàng nhấp nháy), kéo lùi rồi thả để bắn theo hướng ngược lại.</li><li>Kéo càng xa thì càng mạnh. Vòng ngoài nhân vật đổi từ xanh sang đỏ theo lực.</li><li>Nhân vật trượt rồi chậm dần, không ai biết trước nó dừng ở đâu. Nó nảy khi va đá, rìa bản đồ và nhân vật khác.</li></ul>
+<ul><li><b>Cách 1:</b> chạm một lần vào nhân vật để chọn (vòng trắng nét đứt), rồi chạm lần nữa vào nó, kéo lùi và thả để bắn. <b>Cách 2 (dễ trên điện thoại):</b> sau khi chọn, xoay joystick ở mép phải để chỉ hướng, rồi kéo cần lực từ trên xuống (càng xuống càng mạnh, màu từ xanh sang đỏ) và thả tay để bắn.</li><li>Chạm vào người của lượt mình (viền vàng nhấp nháy), kéo lùi rồi thả để bắn theo hướng ngược lại.</li><li>Kéo càng xa thì càng mạnh. Vòng ngoài nhân vật đổi từ xanh sang đỏ theo lực.</li><li>Nhân vật trượt rồi chậm dần, không ai biết trước nó dừng ở đâu. Nó nảy khi va đá, rìa bản đồ và nhân vật khác.</li></ul>
 <h3>5 loại nhân vật</h3>
 <ul><li><b>Thường:</b> 2 máu.</li><li><b>Khổng lồ:</b> to, 3 máu, rất nặng: đẩy người khác đi xa, khó bị đẩy. Húc đá 2 lần thì đá vỡ.</li><li><b>Chạy nhanh</b> (giày ở lưng): trượt nhanh và xa hơn. 2 máu.</li><li><b>Người cá</b> (vây xanh ngọc): xuống sông không chết, tốc độ x2 dưới nước. 2 máu.</li><li><b>Cung thủ</b> (cầm cung, 1 máu): chạm để chọn, rồi bấm 🏹 để bắn tên (trừ 1 máu, đứng yên, tầm bằng nửa map) hoặc 🏃 để di chuyển, sau đó chạm lại cung thủ và kéo thả.</li></ul>
 <h3>Đánh nhau</h3>
@@ -72,6 +80,7 @@ button.on{background:#e0453a;color:#fff}
 <h3>Nút</h3>
 <ul><li><b>Phóng to map:</b> bấm để map choán cả màn hình (ẩn thanh nút vào ☰). Trên điện thoại không hỗ trợ toàn màn hình, hãy chọn "Thêm vào Màn hình chính" rồi mở game từ biểu tượng đó.</li><li><b>Online:</b> bấm "Online", tạo phòng rồi gửi mã (hoặc link) cho bạn. Chủ phòng chơi Xanh, người vào chơi Đỏ.</li><li>Bật AI cho đội Đỏ, chọn mức Dễ / Thường / Khó, bật tắt âm thanh (trên điện thoại: nút ☰ góc phải).</li></ul>
 </div>
+<div id="pw"><div id="joy"><div id="jk"></div></div><div id="lev"><div id="pwv">0%</div><div id="pwt"><div id="pwm"></div><div id="pwk"></div></div></div></div>
 <div id="lobby" hidden><div class="lb">
 <h2>Chơi online</h2>
 <select id="lbT"><option value="ty">Kết nối: Trystero (thử trước)</option><option value="pj">Kết nối: PeerJS</option></select>
@@ -229,12 +238,14 @@ cv.addEventListener('pointerdown',e=>{
   if(winner!==null){if(net){if(net.host){reset();sendInit()}else net.conn.send({t:'again'})}else reset();return}
   if(anim)return;
   if(net&&turn!==net.side)return;
-  if(sel&&sel.alive&&sel.team===turn&&!(aiOn&&turn===1)){const ic=iconAt(p);if(ic){mode=ic;sfx('click');return}}
+  if(sel&&sel.k==='a'&&sel.alive&&sel.team===turn&&!(aiOn&&turn===1)){const ic=iconAt(p);if(ic){mode=ic;sfx('click');return}}
   const u=units.find(u=>u.alive&&u.team===turn&&!(aiOn&&turn===1)&&Math.hypot(u.x-p.x,u.y-p.y)<=u.r+(portrait?40:12));
-  if(u){sfx('click');if(u.k==='a'&&sel!==u){sel=u;mode='move';return}if(u.k!=='a')sel=null;drag={u,p};cv.setPointerCapture(e.pointerId)}
+  if(u){sfx('click');if(sel!==u){sel=u;mode='move';aimAng=u.team?1.5708:-1.5708;aimPw=0;return}drag={u,p};cv.setPointerCapture(e.pointerId)}
+  else if(sel&&sel.alive&&sel.team===turn&&!(aiOn&&turn===1)){aiming=true;setAimAt(p);cv.setPointerCapture(e.pointerId)}
 });
-cv.addEventListener('pointermove',e=>{if(drag)drag.p=pos(e)});
+cv.addEventListener('pointermove',e=>{if(drag)drag.p=pos(e);else if(aiming)setAimAt(pos(e))});
 cv.addEventListener('pointerup',()=>{
+  aiming=false;
   if(!drag)return;
   const a=aim(),u=drag.u;drag=null;
   if(a.len<15)return;
@@ -278,14 +289,14 @@ function arrowTest(u,ang,rg){
 function ICpos(){return portrait?{bow:{x:W-230,y:H-BASEH-95},move:{x:W-90,y:H-BASEH-95}}:{bow:{x:W-150,y:H-60},move:{x:W-62,y:H-60}}}
 function iconAt(p){const IC=ICpos();for(const k in IC)if(Math.hypot(p.x-IC[k].x,p.y-IC[k].y)<38*UI)return k;return null}
 function drawIcons(){
-  if(!sel||!sel.alive||sel.team!==turn||anim||winner!==null||(aiOn&&turn===1))return;
+  if(!sel||sel.k!=='a'||!sel.alive||sel.team!==turn||anim||winner!==null||(aiOn&&turn===1))return;
   const IC=ICpos();for(const k in IC){const c=IC[k],on=mode===k;
     ctx.fillStyle=on?'#ffe066':'rgba(20,28,20,.75)';ctx.beginPath();ctx.arc(c.x,c.y,34*UI,0,7);ctx.fill();
     ctx.lineWidth=4;ctx.strokeStyle=on?'#fff':COL[turn];ctx.stroke();
     ctx.textAlign='center';ctx.font=30*UI+'px system-ui,sans-serif';ctx.fillStyle='#fff';ctx.fillText(k==='bow'?'\u{1F3F9}':'\u{1F3C3}',c.x,c.y+11*UI);
     ctx.font='bold '+13*UI+'px system-ui,sans-serif';ctx.fillText(k==='bow'?'B\u1eafn cung':'Di chuy\u1ec3n',c.x,c.y+52*UI)}
 }
-var net=null,evq=[],lastSend=0,zoomOn=false;
+var net=null,evq=[],lastSend=0,zoomOn=false,aimAng=-1.5708,aimPw=0,aiming=false,pwVis=false;
 function addFx(f){if(net&&net.host)evq.push(['f',f.x,f.y,f.c,f.t||0]);fx.push(f)}
 function launchCmd(c){
   const u=units[c.i];if(!u||!u.alive)return;sel=null;
@@ -379,6 +390,16 @@ function joinRoomTy(code){
     const me=tyNet(st,false,code);
     setTimeout(()=>{if(net===me&&!me.conn)lbStatus('Không tìm thấy phòng '+code+' hoặc mạng đang chặn. Kiểm tra mã rồi thử lại.')},20000);
   }).catch(e=>{console.log(e);lbStatus(TYERR)});
+}
+function setAimAt(p){if(sel)aimAng=Math.atan2(p.y-sel.y,p.x-sel.x)}
+function fireSel(){
+  const u=sel;
+  if(!u||!u.alive||anim||winner!==null||u.team!==turn||(net&&turn!==net.side)||(aiOn&&turn===1))return;
+  const ux=Math.cos(aimAng),uy=Math.sin(aimAng),pw=Math.max(.1,aimPw);
+  const c=(u.k==='a'&&mode==='bow')?{i:units.indexOf(u),a:1,dx:ux,dy:uy,rem:rangeOf(pw)}:{i:units.indexOf(u),vx:ux*pw*VMAX*u.vm,vy:uy*pw*VMAX*u.vm};
+  sel=null;
+  if(net&&!net.host){net.conn.send({t:'shot',c});return}
+  launchCmd(c);
 }
 function setZoom(v){
   zoomOn=v;document.body.classList.toggle('zm',v);
@@ -603,6 +624,15 @@ function draw(){
       if(u.k==='a'&&mode==='bow'){const L=rangeOf(pw);ctx.setLineDash([6,8]);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(u.x,u.y);ctx.lineTo(u.x+a.ux*L,u.y+a.uy*L);ctx.stroke();ctx.setLineDash([])}
     }
   }
+  const showPw=!!(sel&&sel.alive&&!anim&&winner===null&&sel.team===turn&&(!net||turn===net.side)&&!(aiOn&&turn===1));
+  if(showPw!==pwVis){pwVis=showPw;$('pw').style.display=showPw?'flex':'none';if(showPw){aimPw=0;layLev();lastJ=-9}}
+  if(showPw&&!jDrag&&aimAng!==lastJ){lastJ=aimAng;placeJ((joy.clientWidth||116)*.3)}
+  if(showPw&&!drag){
+    const u=sel,ux=Math.cos(aimAng),uy=Math.sin(aimAng);
+    ctx.strokeStyle='hsl('+(120-120*aimPw)+',85%,50%)';ctx.lineWidth=4*US;ctx.beginPath();ctx.arc(u.x,u.y,u.r+10,-1.57,-1.57+6.283*aimPw);ctx.stroke();
+    for(let k=1;k<=5;k++){ctx.fillStyle='rgba(255,255,255,'+(1-k*.15)+')';ctx.beginPath();ctx.arc(u.x+ux*(k*15+18)*US,u.y+uy*(k*15+18)*US,(5-k*.6)*US,0,7);ctx.fill()}
+    if(u.k==='a'&&mode==='bow'){const L=rangeOf(aimPw);ctx.setLineDash([6,8]);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(u.x,u.y);ctx.lineTo(u.x+ux*L,u.y+uy*L);ctx.stroke();ctx.setLineDash([])}
+  }
   for(const u of units)if(u.alive){
     if(u.team===turn&&!anim&&winner===null){ctx.save();ctx.shadowColor='#ffe066';ctx.shadowBlur=14;ctx.strokeStyle='#ffe066';ctx.lineWidth=3;ctx.globalAlpha=.6+.4*Math.sin(now/200);ctx.beginPath();ctx.arc(u.x,u.y,u.r+5,0,7);ctx.stroke();ctx.restore()}
     if(u===sel&&!anim){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(u.x,u.y,u.r+11,0,7);ctx.stroke();ctx.setLineDash([])}
@@ -632,6 +662,37 @@ hb.onclick=()=>{initAudio();gshow(gd.hidden)};
 document.getElementById('gx').onclick=()=>gshow(false);
 let seen=false;try{seen=localStorage.getItem('guideSeen')==='1'}catch(e){}
 if(!seen){gshow(true);try{localStorage.setItem('guideSeen','1')}catch(e){}}
+const pwt=$('pwt'),pwk=$('pwk'),pwm=$('pwm'),joy=$('joy'),jk=$('jk');let pwDrag=false,jDrag=false,lastJ=-9;
+function layLev(){
+  const h=pwt.clientHeight||200,kh=pwk.offsetHeight||44,y=aimPw*(h-kh);
+  pwk.style.top=y+'px';pwm.style.top=(y+kh/2)+'px';
+  pwk.style.background='hsl('+(120-120*aimPw)+',80%,50%)';
+  $('pwv').textContent=Math.round(aimPw*100)+'%';
+}
+function setPw(e){const r=pwt.getBoundingClientRect(),kh=pwk.offsetHeight||44;aimPw=Math.max(0,Math.min(1,(e.clientY-r.top-kh/2)/(r.height-kh)));layLev()}
+function endLev(fire){
+  if(!pwDrag)return;pwDrag=false;
+  const pwr=aimPw;if(fire&&pwr>=.08)fireSel();
+  aimPw=0;pwk.style.transition='top .18s';layLev();
+}
+pwt.addEventListener('pointerdown',e=>{pwDrag=true;pwk.style.transition='none';pwt.setPointerCapture(e.pointerId);setPw(e);e.preventDefault()});
+pwt.addEventListener('pointermove',e=>{if(pwDrag)setPw(e)});
+pwt.addEventListener('pointerup',()=>endLev(true));
+pwt.addEventListener('pointercancel',()=>endLev(false));
+function placeJ(rad){
+  const r=(joy.clientWidth||116)/2,w=jk.offsetWidth||48;
+  jk.style.left=(r+Math.cos(aimAng)*rad-w/2)+'px';jk.style.top=(r+Math.sin(aimAng)*rad-w/2)+'px';
+}
+function jSet(e){
+  const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy);
+  if(m>8)aimAng=Math.atan2(dy,dx);
+  placeJ(Math.min(m,r.width/2-(jk.offsetWidth||48)/2));
+}
+joy.addEventListener('pointerdown',e=>{jDrag=true;joy.setPointerCapture(e.pointerId);jSet(e);e.preventDefault()});
+joy.addEventListener('pointermove',e=>{if(jDrag)jSet(e)});
+const jEnd=()=>{jDrag=false;lastJ=-9};
+joy.addEventListener('pointerup',jEnd);joy.addEventListener('pointercancel',jEnd);
+layLev();
 $('zm').onclick=()=>{initAudio();sfx('click');setZoom(!zoomOn)};
 $('ol').onclick=()=>{initAudio();sfx('click');showLobby(net?'Đang trong phòng '+net.code:'')};
 $('lbHost').onclick=()=>{initAudio();$('lbCopy').hidden=true;if($('lbT').value==='ty')hostRoomTy();else hostRoom()};
