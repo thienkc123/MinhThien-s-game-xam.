@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Bắn ná 2 đội</title>
 <style>
 :root{--bg:#eef2ea;--fg:#1d2a1d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -21,6 +23,13 @@ body.ph canvas{border-radius:0;box-shadow:none}
 body.ph .bar{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);right:10px;z-index:5;flex-direction:column;align-items:stretch;background:rgba(0,0,0,.6);padding:8px;border-radius:12px}
 body.ph .bar.open{display:flex}
 body.ph .bar button{margin:0;color:#fff}
+body.zm{background:#3f7f2c;justify-content:flex-start}
+body.zm #menu{display:block}
+body.zm canvas{border-radius:0;box-shadow:none}
+body.zm .bar{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);right:10px;z-index:5;flex-direction:column;align-items:stretch;background:rgba(0,0,0,.6);padding:8px;border-radius:12px}
+body.zm .bar.open{display:flex}
+body.zm .bar button{margin:0;color:#fff}
+body.zm p{display:none}
 #help{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;z-index:6;margin:0;width:38px;height:38px;padding:0;border-radius:50%;font-size:20px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;border-color:#ffe066}
 #guide{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:10px;z-index:6;width:min(330px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;background:rgba(18,26,18,.94);color:#f1f5ef;border:2px solid #ffe066;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 #guide[hidden]{display:none}
@@ -61,7 +70,7 @@ button.on{background:#e0453a;color:#fff}
 <h3>Địa hình</h3>
 <ul><li>Sông giữa map: rơi xuống là bị loại ngay (trừ người cá). Chỉ qua sông được bằng cầu.</li><li>Đá chặn đường trượt và mũi tên.</li></ul>
 <h3>Nút</h3>
-<ul><li><b>Online:</b> bấm "Online", tạo phòng rồi gửi mã (hoặc link) cho bạn. Chủ phòng chơi Xanh, người vào chơi Đỏ.</li><li>Bật AI cho đội Đỏ, chọn mức Dễ / Thường / Khó, bật tắt âm thanh (trên điện thoại: nút ☰ góc phải).</li></ul>
+<ul><li><b>Phóng to map:</b> bấm để map choán cả màn hình (ẩn thanh nút vào ☰). Trên điện thoại không hỗ trợ toàn màn hình, hãy chọn "Thêm vào Màn hình chính" rồi mở game từ biểu tượng đó.</li><li><b>Online:</b> bấm "Online", tạo phòng rồi gửi mã (hoặc link) cho bạn. Chủ phòng chơi Xanh, người vào chơi Đỏ.</li><li>Bật AI cho đội Đỏ, chọn mức Dễ / Thường / Khó, bật tắt âm thanh (trên điện thoại: nút ☰ góc phải).</li></ul>
 </div>
 <div id="lobby" hidden><div class="lb">
 <h2>Chơi online</h2>
@@ -76,7 +85,7 @@ button.on{background:#e0453a;color:#fff}
 <button id="lbClose">Đóng</button>
 </div></div>
 <canvas id="c" width="1600" height="900"></canvas>
-<div class="bar"><button id="ai">AI đội Đỏ: Tắt</button><button id="lv">Mức AI: Thường</button><button id="ol">Online</button><button id="mu">🔊</button></div>
+<div class="bar"><button id="ai">AI đội Đỏ: Tắt</button><button id="lv">Mức AI: Thường</button><button id="zm">Phóng to map</button><button id="ol">Online</button><button id="mu">🔊</button></div>
 <p>Kéo lùi một người của lượt mình rồi thả để bắn (hướng ngược chiều kéo). Nhân vật sẽ trượt và nảy bật nên khó đoán chỗ dừng</p>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -237,7 +246,7 @@ cv.addEventListener('pointerup',()=>{
 var sel=null,mode='move';
 function rangeOf(pw){return arcMax()*(.25+.75*pw)}
 function arcMax(){return Math.min(420,H*.5)}
-function fit(){const ph=innerHeight>innerWidth;document.body.classList.toggle('ph',ph);const rs=ph?0:(innerWidth<700?60:90),k=Math.min(innerWidth/W,(innerHeight-rs)/H);cv.style.width=W*k+'px';cv.style.height=H*k+'px'}
+function fit(){const ph=innerHeight>innerWidth;document.body.classList.toggle('ph',ph);const rs=(ph||zoomOn)?0:(innerWidth<700?60:90),k=Math.min(innerWidth/W,(innerHeight-rs)/H);cv.style.width=W*k+'px';cv.style.height=H*k+'px'}
 function setLayout(){portrait=innerHeight>innerWidth;W=portrait?900:1600;H=portrait?Math.max(1300,Math.min(2200,Math.round(900*innerHeight/innerWidth))):900;document.body.classList.toggle('ph',portrait);document.documentElement.style.padding=portrait?'0':'';US=portrait?1.6:1;UI=portrait?2:1;MAXPULL=portrait?272:170;BASEW=portrait?520:340;BASEH=portrait?120:80;BW=portrait?170:130;RY0=H/2-70;RY1=H/2+70;cv.width=W;cv.height=H;fit()}
 addEventListener('resize',()=>{if(!net&&(innerHeight>innerWidth)!==portrait){setLayout();reset()}else fit()});
 function endShot(){
@@ -276,7 +285,7 @@ function drawIcons(){
     ctx.textAlign='center';ctx.font=30*UI+'px system-ui,sans-serif';ctx.fillStyle='#fff';ctx.fillText(k==='bow'?'\u{1F3F9}':'\u{1F3C3}',c.x,c.y+11*UI);
     ctx.font='bold '+13*UI+'px system-ui,sans-serif';ctx.fillText(k==='bow'?'B\u1eafn cung':'Di chuy\u1ec3n',c.x,c.y+52*UI)}
 }
-var net=null,evq=[],lastSend=0;
+var net=null,evq=[],lastSend=0,zoomOn=false;
 function addFx(f){if(net&&net.host)evq.push(['f',f.x,f.y,f.c,f.t||0]);fx.push(f)}
 function launchCmd(c){
   const u=units[c.i];if(!u||!u.alive)return;sel=null;
@@ -371,6 +380,17 @@ function joinRoomTy(code){
     setTimeout(()=>{if(net===me&&!me.conn)lbStatus('Không tìm thấy phòng '+code+' hoặc mạng đang chặn. Kiểm tra mã rồi thử lại.')},20000);
   }).catch(e=>{console.log(e);lbStatus(TYERR)});
 }
+function setZoom(v){
+  zoomOn=v;document.body.classList.toggle('zm',v);
+  $('zm').textContent=v?'Thu nhỏ map':'Phóng to map';
+  const d=document.documentElement;
+  try{
+    if(v){const f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)Promise.resolve(f.call(d)).catch(()=>{})}
+    else if(document.fullscreenElement||document.webkitFullscreenElement){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)Promise.resolve(x.call(document)).catch(()=>{})}
+  }catch(e){}
+  fit();
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&zoomOn)setZoom(false)});
 function wire(c){
   c.on('open',()=>{if(net&&net.host)startMatch();else lbStatus('Đã kết nối, chờ chủ phòng bắt đầu...')});
   c.on('data',onData);
@@ -611,6 +631,7 @@ hb.onclick=()=>{initAudio();gshow(gd.hidden)};
 document.getElementById('gx').onclick=()=>gshow(false);
 let seen=false;try{seen=localStorage.getItem('guideSeen')==='1'}catch(e){}
 if(!seen){gshow(true);try{localStorage.setItem('guideSeen','1')}catch(e){}}
+$('zm').onclick=()=>{initAudio();sfx('click');setZoom(!zoomOn)};
 $('ol').onclick=()=>{initAudio();sfx('click');showLobby(net?'Đang trong phòng '+net.code:'')};
 $('lbHost').onclick=()=>{initAudio();$('lbCopy').hidden=true;if($('lbT').value==='ty')hostRoomTy();else hostRoom()};
 $('lbJoin').onclick=()=>{initAudio();joinRoom($('lbCode').value)};
