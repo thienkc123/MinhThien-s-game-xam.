@@ -308,6 +308,31 @@ function lbStatus(t){$('lbStatus').textContent=t}
 function showLobby(t){$('lobby').hidden=false;lbStatus(t||'')}
 function hideLobby(){$('lobby').hidden=true}
 const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// ===== CẤU HÌNH MÁY CHỦ CHUYỂN TIẾP (TURN) cho người chơi ở mạng khác nhau =====
+// Cách 1 (Metered): dán đường link lấy thông tin đăng nhập TURN vào đây, ví dụ:
+//   'https://TENAPP.metered.live/api/v1/turn/credentials?apiKey=KHOA_CUA_BAN'
+const TURN_API='';
+// Cách 3 (Metered, dùng tên đăng nhập + mật khẩu): chỉ cần điền 2 dòng này
+const TURN_USER='520603f164d5884675049903';
+const TURN_PASS='';   // <-- dán MẬT KHẨU (Password) của credential vào giữa hai dấu nháy
+// Cách 2 (ExpressTURN hoặc dịch vụ khác): điền trực tiếp, ví dụ:
+//   [{urls:'turn:relay1.expressturn.com:3478',username:'TEN',credential:'MATKHAU'}]
+const TURN_STATIC=[];
+// =================================================================================
+const STUN=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}];
+let ICE=null;
+async function getIce(){
+  if(ICE)return ICE;
+  let extra=[...TURN_STATIC];
+  if(TURN_USER&&TURN_PASS){
+    for(const u of ['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'])
+      extra.push({urls:u,username:TURN_USER,credential:TURN_PASS});
+    extra.push({urls:'stun:stun.relay.metered.ca:80'});
+  }
+  if(TURN_API){try{const r=await fetch(TURN_API),j=await r.json();if(Array.isArray(j))extra=extra.concat(j)}catch(e){console.log('Không lấy được TURN',e)}}
+  ICE=STUN.concat(extra);return ICE;
+}
+getIce();
 const NETMSG='Không kết nối được máy chủ trung gian PeerJS. Mạng của bạn có thể đang chặn. Thử đổi Wi-Fi hoặc 4G, tắt VPN và trình chặn quảng cáo, hoặc chọn kiểu kết nối Trystero ở trên rồi bấm lại.';
 function errMsg(e,code){
   console.log('PeerJS error',e);
@@ -321,7 +346,7 @@ function hostRoom(tries){
   tries=tries||0;
   if(typeof Peer==='undefined'){lbStatus('Không tải được thư viện PeerJS (bị chặn hoặc mất mạng). Thử tắt trình chặn quảng cáo rồi tải lại trang.');return}
   leaveNetQuiet();lbStatus('Đang tạo phòng...');
-  const code=newCode(),peer=new Peer('sling-'+code);let opened=false;
+  const code=newCode(),peer=new Peer('sling-'+code,{config:{iceServers:ICE||STUN}});let opened=false;
   setTimeout(()=>{if(!opened&&!$('lobby').hidden&&$('lbStatus').textContent.startsWith('Đang'))lbStatus(NETMSG+' (hết thời gian chờ)')},10000);
   peer.on('open',()=>{
     opened=true;net={host:true,peer,conn:null,side:0,code,rsig:'',link:location.href.split('?')[0].split('#')[0]+'?room='+code+'&t=pj'};
@@ -336,7 +361,7 @@ function joinRoom(code){
   if($('lbT').value==='ty'){joinRoomTy(code);return}
   if(typeof Peer==='undefined'){lbStatus('Không tải được PeerJS. Kiểm tra kết nối mạng.');return}
   leaveNetQuiet();lbStatus('Đang vào phòng '+code+'...');
-  const peer=new Peer();
+  const peer=new Peer(undefined,{config:{iceServers:ICE||STUN}});
   peer.on('open',()=>{
     const c=peer.connect('sling-'+code,{reliable:true});
     net={host:false,peer,conn:c,side:1,code,rsig:''};wire(c);
@@ -353,9 +378,9 @@ async function loadTy(){
   return null;
 }
 function tyRoom(code){
-  return loadTy().then(mod=>{
+  return Promise.all([loadTy(),getIce()]).then(([mod,ice])=>{
     if(!mod)throw new Error('load');
-    const room=mod.joinRoom({appId:'thien-sling-game-2026',maxUsers:2},'r-'+code);
+    const room=mod.joinRoom({appId:'thien-sling-game-2026',maxUsers:2,rtcConfig:{iceServers:ice}},'r-'+code);
     const act=room.makeAction('msg');
     act.onMessage((d,info)=>{const c=net&&net.conn;if(c&&info&&c.uid===info.userId&&c._h.data)c._h.data(d)});
     return {room,act};
@@ -388,7 +413,7 @@ function joinRoomTy(code){
   leaveNetQuiet();lbStatus('Đang tìm phòng '+code+'...');
   tyRoom(code).then(st=>{
     const me=tyNet(st,false,code);
-    setTimeout(()=>{if(net===me&&!me.conn)lbStatus('Không tìm thấy phòng '+code+' hoặc mạng đang chặn. Kiểm tra mã rồi thử lại.')},20000);
+    setTimeout(()=>{if(net===me&&!me.conn)lbStatus('Không nối được với phòng '+code+'. Kiểm tra lại mã, hoặc thử đổi mạng (Wi-Fi hoặc 4G). Nếu vẫn lỗi, báo chủ game.')},20000);
   }).catch(e=>{console.log(e);lbStatus(TYERR)});
 }
 function setAimAt(p){if(sel)aimAng=Math.atan2(p.y-sel.y,p.x-sel.x)}
